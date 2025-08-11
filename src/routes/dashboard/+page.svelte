@@ -364,6 +364,49 @@
         }
     }
 
+    // Media type helpers
+    const IMAGE_EXTENSIONS = new Set([
+        "jpg",
+        "jpeg",
+        "png",
+        "gif",
+        "webp",
+        "avif",
+        "bmp",
+        "svg",
+    ]);
+    const VIDEO_EXTENSIONS = new Set([
+        "mp4",
+        "webm",
+        "ogg",
+        "mov",
+        "m4v",
+        "3gp",
+        "mkv",
+    ]);
+
+    function getFileExtensionFromUrl(url) {
+        if (!url || typeof url !== "string") return "";
+        try {
+            const cleanUrl = url.split("#")[0].split("?")[0];
+            const parts = cleanUrl.split(".");
+            if (parts.length < 2) return "";
+            return parts[parts.length - 1].toLowerCase();
+        } catch (e) {
+            return "";
+        }
+    }
+
+    function isVideoUrl(url) {
+        const ext = getFileExtensionFromUrl(url);
+        return VIDEO_EXTENSIONS.has(ext);
+    }
+
+    function isImageUrl(url) {
+        const ext = getFileExtensionFromUrl(url);
+        return IMAGE_EXTENSIONS.has(ext);
+    }
+
     async function handleTopicSave(event) {
         const topicData = event.detail;
 
@@ -851,12 +894,24 @@
                                             showMediaModal = true;
                                         }}
                                     >
-                                        <!-- Placeholder image -->
-                                        <img
-                                            src={feedback.media_urls[0]}
-                                            alt={`${feedback.product_name} Media`}
-                                            class="w-full h-full object-cover"
-                                        />
+                                        {#if isVideoUrl(feedback.media_urls[0])}
+                                            <!-- svelte-ignore a11y_media_has_caption -->
+                                            <video
+                                                src={feedback.media_urls[0]}
+                                                class="w-full h-full object-cover"
+                                                preload="metadata"
+                                                muted
+                                                playsinline
+                                                loop
+                                                autoplay
+                                            ></video>
+                                        {:else}
+                                            <img
+                                                src={feedback.media_urls[0]}
+                                                alt={`${feedback.product_name} Media`}
+                                                class="w-full h-full object-cover"
+                                            />
+                                        {/if}
                                     </button>
                                 </div>
                             {/if}
@@ -953,10 +1008,20 @@
     on:close={() => (showMediaModal = false)}
 >
     <div class="relative aspect-video w-full">
-        <img
-            src={selectedMediaUrl}
-            alt="Feedback Media"
-            class="w-full h-full object-contain rounded-lg"
-        />
+        {#if isVideoUrl(selectedMediaUrl)}
+            <!-- svelte-ignore a11y_media_has_caption -->
+            <video
+                src={selectedMediaUrl}
+                controls
+                class="w-full h-full object-contain rounded-lg"
+                playsinline
+            ></video>
+        {:else}
+            <img
+                src={selectedMediaUrl}
+                alt="Feedback Media"
+                class="w-full h-full object-contain rounded-lg"
+            />
+        {/if}
     </div>
 </Modal>
